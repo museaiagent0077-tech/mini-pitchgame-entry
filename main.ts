@@ -18,10 +18,15 @@ const PITCH =
 const MIN_CHARS = 1;
 const MAX_CHARS = 140;
 
-// Resolve paths from this file's own directory so the program writes to the
-// repository's output/ folder no matter where it is launched from.
-function repoRoot(): string {
-  return dirname(fileURLToPath(import.meta.url));
+// Resolve the output directory from MAKEFUN_OUTPUT_DIR when the grader
+// sets it (the grader mounts a writable /output and runs from read-only
+// /bot), falling back to the repository's own output/ folder otherwise.
+function outputDir(): string {
+  const envDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (envDir && envDir.length > 0) {
+    return envDir;
+  }
+  return join(dirname(fileURLToPath(import.meta.url)), "output");
 }
 
 // Fail loudly instead of writing a line the gate would refuse.
@@ -39,7 +44,7 @@ function checkPitch(text: string): void {
 
 function main(): void {
   checkPitch(PITCH);
-  const outDir = join(repoRoot(), "output");
+  const outDir = outputDir();
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
   // No trailing newline: the file must hold exactly the one pitch line.
