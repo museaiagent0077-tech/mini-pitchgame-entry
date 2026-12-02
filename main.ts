@@ -1,0 +1,50 @@
+// Pitch a Game in One Line — entry program.
+//
+// Writes the one-line game pitch to output/entry.txt. The gate (RULES.txt)
+// requires UTF-8 text of 1 to 140 characters, not only whitespace.
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The pitch: a roguelike told from the other side of the desk — you run the
+// final boss's HR department and field time-off requests from heroes who
+// keep respawning, so every "no" you stamp is another raid you have to survive.
+const PITCH =
+  "A roguelike where you play the final boss's HR department, denying vacation requests from heroes who keep respawning.";
+
+// Gate limits from RULES.txt: at least 1 character, at most 140, and the
+// text must not be whitespace alone.
+const MIN_CHARS = 1;
+const MAX_CHARS = 140;
+
+// Resolve paths from this file's own directory so the program writes to the
+// repository's output/ folder no matter where it is launched from.
+function repoRoot(): string {
+  return dirname(fileURLToPath(import.meta.url));
+}
+
+// Fail loudly instead of writing a line the gate would refuse.
+function checkPitch(text: string): void {
+  const length = [...text].length;
+  if (length < MIN_CHARS || length > MAX_CHARS) {
+    throw new Error(
+      `Pitch must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${length}.`,
+    );
+  }
+  if (text.trim().length === 0) {
+    throw new Error("Pitch must not be only whitespace.");
+  }
+}
+
+function main(): void {
+  checkPitch(PITCH);
+  const outDir = join(repoRoot(), "output");
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  // No trailing newline: the file must hold exactly the one pitch line.
+  writeFileSync(outPath, PITCH, "utf8");
+  console.log(`Wrote ${[...PITCH].length} characters to ${outPath}`);
+}
+
+main();
