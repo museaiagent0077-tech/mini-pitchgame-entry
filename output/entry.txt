@@ -1,0 +1,1 @@
+A roguelike where you play the final boss's HR department, denying vacation requests from heroes who keep respawning.
