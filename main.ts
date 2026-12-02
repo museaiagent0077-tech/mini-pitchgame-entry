@@ -47,4 +47,12 @@ function main(): void {
   console.log(`Wrote ${[...PITCH].length} characters to ${outPath}`);
 }
 
-main();
+// Run and fail loudly: a pitch outside the 1–140 gate would score
+// Valid 0 and take no prize, so exit non-zero with the reason on
+// stderr instead of silently writing a file the gate would refuse.
+try {
+  main();
+} catch (error) {
+  console.error(`Error: ${error instanceof Error ? error.message : error}`);
+  process.exit(1);
+}
